@@ -253,6 +253,13 @@
     .img-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); display: flex; justify-content: center; align-items: center; z-index: 200; padding: 12px; }
     .img-modal img { max-width: 100%; max-height: 90vh; border: 1px solid var(--cyan); border-radius: 4px; }
     .close-img { position: absolute; top: 16px; right: 20px; font-size: 24px; color: var(--red); cursor: pointer; }
+    
+        /* 5. ТОСТ-УВЕДОМЛЕНИЕ И МОДАЛКИ (v5.0) */
+    .toast-bar { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #13284a; border: 1px solid var(--cyan); color: var(--text); padding: 10px 14px; border-radius: 6px; display: flex; align-items: center; gap: 12px; z-index: 9999; box-shadow: 0 4px 16px rgba(0,0,0,0.6); font-size: 12px; max-width: 92vw; }
+    .modal-box { position: fixed; inset: 0; background: rgba(5, 11, 20, 0.92); display: flex; justify-content: center; align-items: center; z-index: 9000; padding: 14px; }
+    .modal-content { background: var(--bg-card); border: 1px solid var(--cyan); border-radius: 8px; padding: 14px; width: 100%; max-width: 480px; max-height: 82vh; overflow-y: auto; }
+    .stat-row { display: flex; justify-content: space-between; padding: 6px 8px; border-bottom: 1px solid #162847; font-size: 12px; }
+    .trash-item { background: var(--bg-input); border: 1px solid #233f6e; border-radius: 4px; padding: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   </style>
 </head>
 <body>
@@ -266,15 +273,16 @@
     </div>
   </div>
 
-  <!-- 2. ЗАКРЫТЫЙ ПОРТАЛ v4.0 -->
+  <!-- 2. ЗАКРЫТЫЙ ПОРТАЛ v5.0 -->
   <div id="vaultView" class="vault-screen hidden">
     <header class="vault-header">
       <div class="v-brand">
         <span class="v-dot"></span>
-        <span>NODE // ARCHIVE v4.0</span>
+        <span>NODE // ARCHIVE v5.0</span>
       </div>
       <div class="header-actions">
         <span class="v-role-badge" id="roleBadge">ГОСТЬ</span>
+        <button id="statsBtn" class="mini-btn" title="Статистика архива">📊 Стата</button>
         <button id="panicHideBtn" class="mini-btn danger-btn" title="Скрыть под 404">404</button>
       </div>
     </header>
@@ -285,6 +293,7 @@
         <span class="label">КОНСТРУКТОР АРХИВА (REAL-TIME)</span>
         <div class="btn-row">
           <button id="copyFriendLinkBtn" class="mini-btn">Ссылка друга</button>
+          <button id="openTrashBtn" class="mini-btn danger-btn">Удалённые (0)</button>
           <button id="toggleSyncCfgBtn" class="mini-btn warn-btn">Облако ⚙</button>
         </div>
       </div>
@@ -368,9 +377,41 @@
     <img id="modalImgView" src="" alt="Preview">
   </div>
 
+  <!-- ТОСТ ОТМЕНЫ УДАЛЕНИЯ -->
+  <div id="undoToast" class="toast-bar hidden">
+    <span id="undoToastText">Удалено</span>
+    <button id="undoDeleteBtn" class="mini-btn warn-btn">Отменить</button>
+  </div>
+
+  <!-- МОДАЛКА КОРЗИНЫ (24 ЧАСА) -->
+  <div id="trashModal" class="modal-box hidden">
+    <div class="modal-content">
+      <div class="row-between" style="margin-bottom: 10px;">
+        <span class="label">КОРЗИНА (ИСЧЕЗНУТ ЧЕРЕЗ 24 Ч.)</span>
+        <button id="closeTrashBtn" class="mini-btn danger-btn">✕</button>
+      </div>
+      <div id="trashList"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА СТАТИСТИКИ -->
+  <div id="statsModal" class="modal-box hidden">
+    <div class="modal-content">
+      <div class="row-between" style="margin-bottom: 10px;">
+        <span class="label" style="color: var(--cyan);">СТАТИСТИКА АРХИВА</span>
+        <button id="closeStatsBtn" class="mini-btn danger-btn">✕</button>
+      </div>
+      <div id="statsBody"></div>
+    </div>
+  </div>
+
   <script>
     const FRIEND_KEY = 'BRO_7749';
     const ADMIN_KEY  = 'MASTER_9900';
+    const ADMIN_USER = 'zenukart00-png';
+    const TRASH_TTL = 24 * 60 * 60 * 1000;
+    let lastDeletedIds = [];
+    let toastTimer = null;
 
     let VAULT_DATA = [];
     let isAdminMode = false;
@@ -474,10 +515,19 @@
       }
     }
 
+    function verifyAdmin() {
+      const u = prompt('Подтвердите юзернейм создателя:');
+      return u && u.trim() === ADMIN_USER;
+    }
+
     function checkAccess() {
       const hash = window.location.hash;
-      if (hash === `#key=${ADMIN_KEY}`) openVault(true);
-      else if (hash === `#key=${FRIEND_KEY}`) openVault(false);
+      if (hash === `#key=${ADMIN_KEY}`) {
+        if (verifyAdmin()) openVault(true);
+        else { alert('Неверный юзернейм!'); history.replaceState(null, '', window.location.pathname); }
+      } else if (hash === `#key=${FRIEND_KEY}`) {
+        openVault(false);
+      }
     }
 
     function openVault(admin) {
@@ -510,7 +560,14 @@
       if (tapCount >= 5) {
         tapCount = 0;
         const pass = prompt('Ключ доступа:');
-        if (pass === ADMIN_KEY) { window.location.hash = `key=${ADMIN_KEY}`; openVault(true); }
+        if (pass === ADMIN_KEY) {
+          if (verifyAdmin()) {
+            window.location.hash = `key=${ADMIN_KEY}`;
+            openVault(true);
+          } else {
+            alert('Доступ запрещён: неверный юзер!');
+          }
+        }
         else if (pass === FRIEND_KEY) { window.location.hash = `key=${FRIEND_KEY}`; openVault(false); }
       }
     });
@@ -622,26 +679,66 @@
       renderAll();
     }
 
+    function purgeExpiredTrash() {
+      const now = Date.now();
+      const before = VAULT_DATA.length;
+      VAULT_DATA = VAULT_DATA.filter(item => !item.deletedAt || (now - item.deletedAt) < TRASH_TTL);
+      const trashCount = VAULT_DATA.filter(item => item.deletedAt).length;
+      const btn = document.getElementById('openTrashBtn');
+      if (btn) btn.textContent = `Удалённые (${trashCount})`;
+      if (VAULT_DATA.length !== before && isAdminMode) pushCloudData();
+    }
+
+    function showUndoToast(text, ids) {
+      lastDeletedIds = ids;
+      document.getElementById('undoToastText').textContent = text;
+      const toast = document.getElementById('undoToast');
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 5000);
+    }
+
+    document.getElementById('undoDeleteBtn').onclick = () => {
+      VAULT_DATA.forEach(item => {
+        if (lastDeletedIds.includes(item.id)) delete item.deletedAt;
+      });
+      document.getElementById('undoToast').classList.add('hidden');
+      renderAll();
+      if (isAdminMode) pushCloudData();
+    };
+
     function deleteItem(id) {
       if (favorites.includes(id)) {
-        alert('Эта запись в Избранном (★)! Снимите звездочку перед удалением.');
+        alert('Эта запись в Избранном (★)! Снимите звёздочку перед удалением.');
         return;
       }
-      VAULT_DATA = VAULT_DATA.filter(item => item.id !== id);
+      if (!confirm('Переместить эту запись в «Удалённые»?')) return;
+      const target = VAULT_DATA.find(x => x.id === id);
+      if (target) target.deletedAt = Date.now();
       renderAll();
+      showUndoToast('Запись удалена (доступна в корзине 24ч)', [id]);
       if (isAdminMode) pushCloudData();
     }
 
     function deleteGroup(groupName) {
-      const hasFav = VAULT_DATA.some(item => item.group === groupName && favorites.includes(item.id));
+      const hasFav = VAULT_DATA.some(item => !item.deletedAt && item.group === groupName && favorites.includes(item.id));
       if (hasFav) {
         alert('В этой группе есть записи в Избранном (★)! Сначала уберите их из избранного.');
         return;
       }
-      VAULT_DATA = VAULT_DATA.filter(item => item.group !== groupName);
+      if (!confirm(`Удалить всю группу «${groupName}» в корзину?`)) return;
+      const affectedIds = [];
+      const now = Date.now();
+      VAULT_DATA.forEach(item => {
+        if (!item.deletedAt && item.group === groupName) {
+          item.deletedAt = now;
+          affectedIds.push(item.id);
+        }
+      });
       renderAll();
+      showUndoToast(`Группа «${groupName}» удалена`, affectedIds);
       if (isAdminMode) pushCloudData();
-    }
+    } 
 
     document.getElementById('closeImgModal').onclick = () => document.getElementById('imgModal').classList.add('hidden');
 
@@ -771,9 +868,11 @@
     }
 
     function renderAll() {
+      purgeExpiredTrash();
       postsContainer.innerHTML = '';
       const q = searchInput.value.toLowerCase();
       const filtered = VAULT_DATA.filter(item => {
+        if (item.deletedAt) return false;
         const matchText = item.title.toLowerCase().includes(q) || item.guide.toLowerCase().includes(q) || item.lang.toLowerCase().includes(q) || (item.group && item.group.toLowerCase().includes(q));
         if (!matchText) return false;
         if (currentFilter === 'fav') return favorites.includes(item.id);
@@ -853,9 +952,74 @@
           groupItems.forEach(pItem => bodyWrap.appendChild(createPostCardElement(pItem)));
         }
         box.appendChild(bodyWrap);
-        postsContainer.appendChild(box);
-      });
+      postsContainer.appendChild(box);
+    });
     }
+        function renderTrashModal() {
+      purgeExpiredTrash();
+      const list = document.getElementById('trashList');
+      const trashed = VAULT_DATA.filter(x => x.deletedAt);
+      if (!trashed.length) {
+        list.innerHTML = '<div class="hint-text">Корзина пуста</div>';
+        return;
+      }
+      list.innerHTML = trashed.map(item => {
+        const hrsLeft = Math.max(1, Math.ceil((TRASH_TTL - (Date.now() - item.deletedAt)) / 3600000));
+        const grp = item.group ? `[${escapeHtml(item.group)}] ` : '';
+        return `<div class="trash-item">
+          <div>
+            <div style="font-size:12px; color:var(--cyan);">${grp}${escapeHtml(item.title)}</div>
+            <div class="hint-text">Осталось ~${hrsLeft} ч. • ${escapeHtml(item.lang || '')}</div>
+          </div>
+          <button class="mini-btn" onclick="restoreFromTrash(${item.id})">Восстановить</button>
+        </div>`;
+      }).join('');
+    }
+
+    window.restoreFromTrash = (id) => {
+      const item = VAULT_DATA.find(x => x.id === id);
+      if (item) delete item.deletedAt;
+      renderTrashModal();
+      renderAll();
+      if (isAdminMode) pushCloudData();
+    };
+
+    document.getElementById('openTrashBtn').onclick = () => {
+      renderTrashModal();
+      document.getElementById('trashModal').classList.remove('hidden');
+    };
+    document.getElementById('closeTrashBtn').onclick = () => document.getElementById('trashModal').classList.add('hidden');
+
+    document.getElementById('statsBtn').onclick = () => {
+      const active = VAULT_DATA.filter(x => !x.deletedAt);
+      const singles = active.filter(x => x.kind === 'single').length;
+      const sections = new Set(active.filter(x => x.kind === 'section').map(x => x.group)).size;
+      const playlists = new Set(active.filter(x => x.kind === 'playlist').map(x => x.group)).size;
+
+      const byLang = {};
+      let totalLines = 0;
+      active.forEach(item => {
+        const l = item.lang || 'Без языка';
+        byLang[l] = (byLang[l] || 0) + 1;
+        if (item.code) totalLines += item.code.split('\n').length;
+      });
+
+      const langRows = Object.entries(byLang)
+        .sort((a, b) => b[1] - a[1])
+        .map(([lang, count]) => `<div class="stat-row"><span>${escapeHtml(lang)}</span><b>${count} шт.</b></div>`)
+        .join('');
+
+      document.getElementById('statsBody').innerHTML = `
+        <div class="stat-row"><span>Одиночные коды</span><b>${singles}</b></div>
+        <div class="stat-row"><span>Разделы (проекты)</span><b>${sections}</b></div>
+        <div class="stat-row"><span>Плейлисты (подборки)</span><b>${playlists}</b></div>
+        <div class="stat-row"><span>Всего строк кода</span><b>${totalLines}</b></div>
+        <div class="label" style="margin: 10px 0 6px;">ПО ТИПАМ И ЯЗЫКАМ:</div>
+        ${langRows || '<div class="hint-text">Записей пока нет</div>'}
+      `;
+      document.getElementById('statsModal').classList.remove('hidden');
+    };
+    document.getElementById('closeStatsBtn').onclick = () => document.getElementById('statsModal').classList.add('hidden');
 
     function escapeHtml(str) {
       const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
