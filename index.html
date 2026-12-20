@@ -257,9 +257,21 @@
         /* 5. ТОСТ-УВЕДОМЛЕНИЕ И МОДАЛКИ (v5.0) */
     .toast-bar { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #13284a; border: 1px solid var(--cyan); color: var(--text); padding: 10px 14px; border-radius: 6px; display: flex; align-items: center; gap: 12px; z-index: 9999; box-shadow: 0 4px 16px rgba(0,0,0,0.6); font-size: 12px; max-width: 92vw; }
     .modal-box { position: fixed; inset: 0; background: rgba(5, 11, 20, 0.92); display: flex; justify-content: center; align-items: center; z-index: 9000; padding: 14px; }
-    .modal-content { background: var(--bg-card); border: 1px solid var(--cyan); border-radius: 8px; padding: 14px; width: 100%; max-width: 480px; max-height: 82vh; overflow-y: auto; }
+    .modal-content { background: var(--bg-card); border: 1px solid var(--cyan); border-radius: 8px; padding: 14v6x; width: 100%; max-width: 480px; max-height: 82vh; overflow-y: auto; }
     .stat-row { display: flex; justify-content: space-between; padding: 6px 8px; border-bottom: 1px solid #162847; font-size: 12px; }
     .trash-item { background: var(--bg-input); border: 1px solid #233f6e; border-radius: 4px; padding: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    /* 6. ДНЕВНИК РАЗРАБОТЧИКА И СПИСОК ЖЕЛАНИЙ (v6.0) */
+    .devlog-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .devlog-entry { background: var(--bg-input); border: 1px solid #233f6e; border-radius: 6px; padding: 10px; margin-bottom: 8px; }
+    .devlog-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .color-palette { display: flex; gap: 6px; align-items: center; margin: 6px 0; }
+    .color-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+    .color-dot.active { border-color: #ffffff; transform: scale(1.12); }
+    .wish-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--bg-input); border: 1px solid #1b335c; border-radius: 5px; padding: 8px; margin-bottom: 6px; font-size: 12px; }
+    .wish-done { text-decoration: line-through; opacity: 0.6; }
+    .progress-wrap { background: #0c172a; border: 1px solid #1f3b68; border-radius: 4px; height: 8px; overflow: hidden; margin: 6px 0 10px; }
+    .progress-fill { background: var(--green); height: 100%; transition: width 0.25s; }
   </style>
 </head>
 <body>
@@ -273,16 +285,17 @@
     </div>
   </div>
 
-  <!-- 2. ЗАКРЫТЫЙ ПОРТАЛ v5.0 -->
+  <!-- 2. ЗАКРЫТЫЙ ПОРТАЛ v4.0 -->
   <div id="vaultView" class="vault-screen hidden">
     <header class="vault-header">
       <div class="v-brand">
         <span class="v-dot"></span>
-        <span>NODE // ARCHIVE v5.0</span>
+        <span>NODE // ARCHIVE v6.0</span>
       </div>
       <div class="header-actions">
         <span class="v-role-badge" id="roleBadge">ГОСТЬ</span>
         <button id="statsBtn" class="mini-btn" title="Статистика архива">📊 Стата</button>
+        <button id="devlogBtn" class="mini-btn" title="Дневник разработчика">📓 Дневник</button>
         <button id="panicHideBtn" class="mini-btn danger-btn" title="Скрыть под 404">404</button>
       </div>
     </header>
@@ -413,6 +426,59 @@
       <div class="btn-row">
         <button id="confirmCancelBtn" class="mini-btn" style="flex: 1;">Отмена</button>
         <button id="confirmOkBtn" class="mini-btn danger-btn" style="flex: 1;">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ДНЕВНИКА РАЗРАБОТЧИКА И WISHLIST -->
+  <div id="devlogModal" class="modal-box hidden">
+    <div class="modal-content" style="border-color: var(--orange);">
+      <div class="row-between" style="margin-bottom: 8px;">
+        <span class="label" style="color: var(--orange);">📓 DEVLOG // ДНЕВНИК РАЗРАБОТЧИКА</span>
+        <button id="closeDevlogBtn" class="mini-btn danger-btn">✕</button>
+      </div>
+
+      <div class="devlog-tabs">
+        <button id="tabLogBtn" class="mini-btn active" style="flex:1;">Журнал и планы</button>
+        <button id="tabWishBtn" class="mini-btn" style="flex:1;">Список желаний</button>
+      </div>
+
+      <!-- ВКЛАДКА 1: ЖУРНАЛ ИЗМЕНЕНИЙ И ПЛАНОВ -->
+      <div id="devlogPaneLog">
+        <div id="devlogAdminForm" class="hidden" style="background:#0a1426; border:1px solid #2b4570; border-radius:6px; padding:8px; margin-bottom:10px;">
+          <input id="devlogVerInp" type="text" placeholder="Версия или заголовок (напр. v6.0 — Дневник)" style="margin-bottom:6px;">
+          <textarea id="devlogTextInp" rows="3" placeholder="Что изменилось и что будет дальше..."></textarea>
+          <div class="color-palette">
+            <span class="hint-text">Цвет текста:</span>
+            <button type="button" class="color-dot active" data-color="#e0f0ff" style="background:#e0f0ff;"></button>
+            <button type="button" class="color-dot" data-color="#00f0ff" style="background:#00f0ff;"></button>
+            <button type="button" class="color-dot" data-color="#00ff88" style="background:#00ff88;"></button>
+            <button type="button" class="color-dot" data-color="#ffaa00" style="background:#ffaa00;"></button>
+            <button type="button" class="color-dot" data-color="#ff5577" style="background:#ff5577;"></button>
+          </div>
+          <div class="btn-row">
+            <button id="saveDevlogBtn" class="mini-btn warn-btn" style="flex:1;">Опубликовать запись</button>
+            <button id="cancelDevlogEditBtn" class="mini-btn hidden">Отмена</button>
+          </div>
+        </div>
+        <div id="devlogList"></div>
+      </div>
+
+      <!-- ВКЛАДКА 2: СПИСОК ЖЕЛАНИЙ (WISHLIST) -->
+      <div id="devlogPaneWish" class="hidden">
+        <div class="row-between">
+          <span class="hint-text">Прогресс выполнения идей:</span>
+          <span id="wishProgressText" style="font-size:11px; color:var(--green);">0%</span>
+        </div>
+        <div class="progress-wrap"><div id="wishProgressFill" class="progress-fill" style="width:0%;"></div></div>
+
+        <div id="wishAdminForm" class="hidden" style="margin-bottom:10px;">
+          <div class="btn-row">
+            <input id="wishInp" type="text" placeholder="Новая идея или фича для сайта..." style="flex:1;">
+            <button id="addWishBtn" class="mini-btn warn-btn">+</button>
+          </div>
+        </div>
+        <div id="wishList"></div>
       </div>
     </div>
   </div>
@@ -904,6 +970,7 @@
       const q = searchInput.value.toLowerCase();
       const filtered = VAULT_DATA.filter(item => {
         if (item.deletedAt) return false;
+        if (item.kind === 'devlog' || item.kind === 'wishlist') return false;
         const matchText = item.title.toLowerCase().includes(q) || item.guide.toLowerCase().includes(q) || item.lang.toLowerCase().includes(q) || (item.group && item.group.toLowerCase().includes(q));
         if (!matchText) return false;
         if (currentFilter === 'fav') return favorites.includes(item.id);
@@ -1022,7 +1089,7 @@
     document.getElementById('closeTrashBtn').onclick = () => document.getElementById('trashModal').classList.add('hidden');
 
     document.getElementById('statsBtn').onclick = () => {
-      const active = VAULT_DATA.filter(x => !x.deletedAt);
+      const active = VAULT_DATA.filter(x => !x.deletedAt && x.kind !== 'devlog' && x.kind !== 'wishlist');
       const singles = active.filter(x => x.kind === 'single').length;
       const sections = new Set(active.filter(x => x.kind === 'section').map(x => x.group)).size;
       const playlists = new Set(active.filter(x => x.kind === 'playlist').map(x => x.group)).size;
@@ -1055,6 +1122,177 @@
       document.getElementById('statsModal').classList.remove('hidden');
     };
     document.getElementById('closeStatsBtn').onclick = () => document.getElementById('statsModal').classList.add('hidden');
+    
+    let selectedDevlogColor = '#e0f0ff';
+    let editingDevlogId = null;
+
+    document.querySelectorAll('.color-dot').forEach(dot => {
+      dot.onclick = () => {
+        document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+        selectedDevlogColor = dot.dataset.color;
+        document.getElementById('devlogTextInp').style.color = selectedDevlogColor;
+      };
+    });
+
+    function renderDevlog() {
+      document.getElementById('devlogAdminForm').classList.toggle('hidden', !isAdminMode);
+      const list = document.getElementById('devlogList');
+      const logs = VAULT_DATA.filter(x => !x.deletedAt && x.kind === 'devlog').sort((a, b) => b.id - a.id);
+
+      if (!logs.length) {
+        list.innerHTML = '<div class="hint-text">В дневнике пока нет записей</div>';
+        return;
+      }
+
+      list.innerHTML = logs.map(log => {
+        const color = log.color || '#e0f0ff';
+        const adminControls = isAdminMode ? `
+          <div class="btn-row" style="margin-top:6px;">
+            <button class="mini-btn" onclick="editDevlog(${log.id})">✏️ Изменить</button>
+            <button class="mini-btn danger-btn" onclick="deleteDevlog(${log.id})">Удалить</button>
+          </div>` : '';
+        return `<div class="devlog-entry">
+          <div class="devlog-meta">
+            <b style="color:var(--orange);">${escapeHtml(log.title)}</b>
+            <span>${escapeHtml(log.date || '')}</span>
+          </div>
+          <div style="white-space:pre-wrap; font-size:12px; line-height:1.45; color:${color};">${escapeHtml(log.code || '')}</div>
+          ${adminControls}
+        </div>`;
+      }).join('');
+    }
+
+    window.editDevlog = (id) => {
+      const log = VAULT_DATA.find(x => x.id === id);
+      if (!log) return;
+      editingDevlogId = id;
+      document.getElementById('devlogVerInp').value = log.title;
+      const ta = document.getElementById('devlogTextInp');
+      ta.value = log.code || '';
+      selectedDevlogColor = log.color || '#e0f0ff';
+      ta.style.color = selectedDevlogColor;
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.toggle('active', d.dataset.color === selectedDevlogColor));
+      document.getElementById('saveDevlogBtn').textContent = 'Сохранить правки';
+      document.getElementById('cancelDevlogEditBtn').classList.remove('hidden');
+    };
+
+    window.deleteDevlog = (id) => {
+      askConfirm('Удалить эту запись из дневника?', () => {
+        VAULT_DATA = VAULT_DATA.filter(x => x.id !== id);
+        renderDevlog();
+        if (isAdminMode) pushCloudData();
+      });
+    };
+
+    document.getElementById('cancelDevlogEditBtn').onclick = () => {
+      editingDevlogId = null;
+      document.getElementById('devlogVerInp').value = '';
+      document.getElementById('devlogTextInp').value = '';
+      document.getElementById('saveDevlogBtn').textContent = 'Опубликовать запись';
+      document.getElementById('cancelDevlogEditBtn').classList.add('hidden');
+    };
+
+    document.getElementById('saveDevlogBtn').onclick = () => {
+      const title = document.getElementById('devlogVerInp').value.trim() || 'Обновление';
+      const text = document.getElementById('devlogTextInp').value.trim();
+      if (!text) return;
+
+      if (editingDevlogId) {
+        const log = VAULT_DATA.find(x => x.id === editingDevlogId);
+        if (log) {
+          log.title = title;
+          log.code = text;
+          log.color = selectedDevlogColor;
+        }
+        document.getElementById('cancelDevlogEditBtn').click();
+      } else {
+        VAULT_DATA.push({
+          id: Date.now(),
+          kind: 'devlog',
+          title: title,
+          code: text,
+          color: selectedDevlogColor,
+          date: new Date().toLocaleDateString('ru-RU')
+        });
+        document.getElementById('devlogVerInp').value = '';
+        document.getElementById('devlogTextInp').value = '';
+      }
+      renderDevlog();
+      if (isAdminMode) pushCloudData();
+    };
+
+    function renderWishlist() {
+      document.getElementById('wishAdminForm').classList.toggle('hidden', !isAdminMode);
+      const list = document.getElementById('wishList');
+      const wishes = VAULT_DATA.filter(x => !x.deletedAt && x.kind === 'wishlist');
+      const doneCount = wishes.filter(x => x.done).length;
+      const pct = wishes.length ? Math.round((doneCount / wishes.length) * 100) : 0;
+
+      document.getElementById('wishProgressText').textContent = `${doneCount}/${wishes.length} (${pct}%)`;
+      document.getElementById('wishProgressFill').style.width = `${pct}%`;
+
+      if (!wishes.length) {
+        list.innerHTML = '<div class="hint-text">Список желаний пока пуст</div>';
+        return;
+      }
+
+      list.innerHTML = wishes.map(w => {
+        const btns = isAdminMode ? `
+          <div class="btn-row">
+            <button class="mini-btn" onclick="toggleWish(${w.id})">${w.done ? '↩️' : '✅'}</button>
+            <button class="mini-btn danger-btn" onclick="deleteWish(${w.id})">✕</button>
+          </div>` : `<span>${w.done ? '✅' : '⏳'}</span>`;
+        return `<div class="wish-item">
+          <span class="${w.done ? 'wish-done' : ''}">${escapeHtml(w.title)}</span>
+          ${btns}
+        </div>`;
+      }).join('');
+    }
+
+    document.getElementById('addWishBtn').onclick = () => {
+      const inp = document.getElementById('wishInp');
+      const title = inp.value.trim();
+      if (!title) return;
+      VAULT_DATA.push({ id: Date.now(), kind: 'wishlist', title, done: false });
+      inp.value = '';
+      renderWishlist();
+      if (isAdminMode) pushCloudData();
+    };
+
+    window.toggleWish = (id) => {
+      const w = VAULT_DATA.find(x => x.id === id);
+      if (w) w.done = !w.done;
+      renderWishlist();
+      if (isAdminMode) pushCloudData();
+    };
+
+    window.deleteWish = (id) => {
+      VAULT_DATA = VAULT_DATA.filter(x => x.id !== id);
+      renderWishlist();
+      if (isAdminMode) pushCloudData();
+    };
+
+    document.getElementById('tabLogBtn').onclick = () => {
+      document.getElementById('tabLogBtn').classList.add('active');
+      document.getElementById('tabWishBtn').classList.remove('active');
+      document.getElementById('devlogPaneLog').classList.remove('hidden');
+      document.getElementById('devlogPaneWish').classList.add('hidden');
+    };
+
+    document.getElementById('tabWishBtn').onclick = () => {
+      document.getElementById('tabWishBtn').classList.add('active');
+      document.getElementById('tabLogBtn').classList.remove('active');
+      document.getElementById('devlogPaneWish').classList.remove('hidden');
+      document.getElementById('devlogPaneLog').classList.add('hidden');
+    };
+
+    document.getElementById('devlogBtn').onclick = () => {
+      renderDevlog();
+      renderWishlist();
+      document.getElementById('devlogModal').classList.remove('hidden');
+    };
+    document.getElementById('closeDevlogBtn').onclick = () => document.getElementById('devlogModal').classList.add('hidden');
 
     function escapeHtml(str) {
       const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
