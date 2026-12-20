@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>404 Not Found</title>
+  <style>
+    :root {
+      --bg-main: #050811;
+      --bg-card: #0b1221;
+      --bg-input: #04070e;
+      --border: #1d355e;
+      --cyan: #00f0ff;
+      --green: #00ff88;
+      --amber: #ffaa00;
+      --red: #ff4d6d;
+      --purple: #b87cff;
+      --text: #d6e4ff;
+      --muted: #84a5cf;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 1. МАСКИРОВКА ПОД ОШИБКУ 404 */
+    .decoy-screen {
+      background: #ffffff;
+      color: #222222;
+      font-family: Arial, Helvetica, sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .decoy-box h1 {
+      font-size: 64px;
+      font-weight: normal;
+      margin-bottom: 8px;
+    }
+
+    .decoy-box p {
+      font-size: 16px;
+      color: #555555;
+      margin-bottom: 20px;
+    }
+
+    .decoy-sub {
+      font-size: 11px;
+      color: #999999;
+      border-top: 1px solid #dddddd;
+      padding-top: 8px;
+      display: inline-block;
+      user-select: none;
+    }
+
+    /* 2. ОСНОВНОЙ КОНТЕЙНЕР ПОРТАЛА */
+    .vault-screen {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .vault-header {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .v-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--cyan);
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .v-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .v-role-badge {
+      background: #13284a;
+      color: var(--green);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: bold;
+    }
+    /* 3. КАРТОЧКИ, ПОЛЯ ВВОДА И АДМИНКА */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .admin-card {
+      border-color: var(--amber);
+    }
+
+    .sync-bar {
+      background: #070e1c;
+      border: 1px solid #1b3663;
+      padding: 8px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .sync-status {
+      font-size: 10px;
+      color: var(--green);
+      margin-top: 4px;
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .label {
+      color: var(--amber);
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .hint-text {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--cyan);
+      border: 1px solid #233f6e;
+      border-radius: 4px;
+      padding: 8px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .file-label {
+      background: #13294b;
+      color: var(--cyan);
+      border: 1px dashed var(--cyan);
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    button {
+      background: #112444;
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    button:active {
+      background: var(--cyan);
+      color: var(--bg-main);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .mini-btn { padding: 4px 8px; font-size: 10px; }
+    .full-btn { width: 100%; }
+    .warn-btn { border-color: var(--amber); color: var(--amber); background: #291f0d; }
+    .danger-btn { border-color: var(--red); color: var(--red); background: #2b111a; }
+
+    /* 4. ФИЛЬТРЫ, РАЗДЕЛЫ И ПЛЕЙЛИСТЫ */
+    .filter-panel { margin-bottom: 12px; }
+    .filter-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .f-tab { background: var(--bg-card); border-color: var(--border); color: #7e9ec7; padding: 7px 4px; font-size: 11px; }
+    .f-tab.active { background: #13294b; border-color: var(--cyan); color: var(--cyan); font-weight: bold; }
+
+    .group-container { background: #080e1b; border: 1px solid #284b82; border-radius: 6px; padding: 10px; margin-bottom: 14px; }
+    .group-badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+    .badge-section { background: #1e1347; color: var(--purple); border: 1px solid #7c4dff; }
+    .badge-playlist { background: #0f3325; color: var(--green); border: 1px solid var(--green); }
+
+    .section-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .sec-file-tab { background: var(--bg-input); border-color: #233f6e; color: #8ab4f8; padding: 5px 10px; font-size: 11px; user-select: none; }
+    .sec-file-tab.active { background: #163361; border-color: var(--cyan); color: #ffffff; }
+
+    .post-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; }
+    .post-card.editing-highlight { border-color: var(--amber); box-shadow: 0 0 12px rgba(255, 170, 0, 0.25); }
+    .post-title { color: var(--cyan); font-size: 13px; font-weight: bold; }
+    .lang-tag { background: #162e54; color: var(--green); padding: 2px 6px; border-radius: 4px; font-size: 10px; }
+    .post-guide { font-size: 12px; color: #b0c9eb; line-height: 1.45; margin-bottom: 8px; white-space: pre-wrap; }
+    .post-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 4px; border: 1px solid #244070; margin-bottom: 8px; cursor: zoom-in; }
+    .code-block { background: #03060c; border: 1px solid #172b4d; border-radius: 4px; padding: 10px; font-size: 11px; color: #7ee787; overflow-x: auto; white-space: pre; max-height: 260px; margin-bottom: 6px; }
+    .fav-btn.active { border-color: #ffcc00; color: #ffcc00; }
+
+    .img-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); display: flex; justify-content: center; align-items: center; z-index: 200; padding: 12px; }
+    .img-modal img { max-width: 100%; max-height: 90vh; border: 1px solid var(--cyan); border-radius: 4px; }
+    .close-img { position: absolute; top: 16px; right: 20px; font-size: 24px; color: var(--red); cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. ЗАГЛУШКА 404 ДЛЯ ПОСТОРОННИХ -->
+  <div id="decoyView" class="decoy-screen">
+    <div class="decoy-box">
+      <h1>404</h1>
+      <p>File or directory not found.</p>
+      <span class="decoy-sub" id="secretTrigger">nginx/1.24.0 (Ubuntu)</span>
+    </div>
+  </div>
+
+  <!-- 2. ЗАКРЫТЫЙ ПОРТАЛ v4.0 -->
+  <div id="vaultView" class="vault-screen hidden">
+    <header class="vault-header">
+      <div class="v-brand">
+        <span class="v-dot"></span>
+        <span>NODE // ARCHIVE v4.0</span>
+      </div>
+      <div class="header-actions">
+        <span class="v-role-badge" id="roleBadge">ГОСТЬ</span>
+        <button id="panicHideBtn" class="mini-btn danger-btn" title="Скрыть под 404">404</button>
+      </div>
+    </header>
+
+    <!-- ПАНЕЛЬ СОЗДАТЕЛЯ (АДМИНКА) -->
+    <section id="adminPanel" class="card admin-card hidden">
+      <div class="row-between" style="margin-bottom:8px;">
+        <span class="label">КОНСТРУКТОР АРХИВА (REAL-TIME)</span>
+        <div class="btn-row">
+          <button id="copyFriendLinkBtn" class="mini-btn">Ссылка друга</button>
+          <button id="toggleSyncCfgBtn" class="mini-btn warn-btn">Облако ⚙</button>
+        </div>
+      </div>
+
+      <!-- НАСТРОЙКА АВТОСОХРАНЕНИЯ НА GITHUB -->
+      <div id="syncConfigBox" class="sync-bar hidden">
+        <div class="grid-2">
+          <input type="text" id="ghOwnerInp" placeholder="Ник на GitHub">
+          <input type="text" id="ghRepoInp" placeholder="Название репозитория">
+        </div>
+        <div class="row-between">
+          <input type="password" id="ghTokenInp" placeholder="Вставь новый GitHub Token (ghp_...)" style="margin-bottom:0;flex:1;">
+          <button id="saveTokenBtn" class="mini-btn">Сохранить</button>
+        </div>
+        <div id="syncStatusText" class="sync-status">Статус: Ожидание подключения облака</div>
+      </div>
+
+      <div class="grid-2">
+        <select id="entryKind">
+          <option value="single">Одиночный код / гайд</option>
+          <option value="section">Раздел (единый проект)</option>
+          <option value="playlist">Плейлист (подборка)</option>
+        </select>
+        <input type="text" id="groupNameInput" placeholder="Имя раздела/плейлиста" class="hidden">
+      </div>
+
+      <div class="grid-2">
+        <input type="text" id="postTitle" placeholder="Название (напр. main.rs)">
+        <select id="postLang">
+          <option value="Python">Python</option>
+          <option value="Rust">Rust</option>
+          <option value="Go">Go</option>
+          <option value="C++">C++</option>
+          <option value="C#">C#</option>
+          <option value="Cx">Cx</option>
+          <option value="Java">Java</option>
+          <option value="Lua">Lua</option>
+          <option value="HTML">HTML</option>
+          <option value="CSS">CSS</option>
+          <option value="JS">JS</option>
+          <option value="Инструкция">Инструкция</option>
+        </select>
+      </div>
+
+      <textarea id="postGuide" rows="2" placeholder="Описание или пошаговая инструкция..."></textarea>
+      <textarea id="postCode" rows="4" placeholder="Вставь сюда код (необязательно)..."></textarea>
+
+      <div class="row-between" style="margin-bottom:8px;">
+        <label class="file-label">
+          <span>+ Прикрепить фото</span>
+          <input type="file" id="postImageInput" accept="image/*" hidden>
+        </label>
+        <span id="imgStatusText" class="hint-text">Фото не выбрано</span>
+      </div>
+
+      <div class="btn-row">
+        <button id="addPostBtn" class="full-btn" style="flex:1;">Опубликовать в реальном времени</button>
+        <button id="cancelEditBtn" class="mini-btn danger-btn hidden">Отмена</button>
+      </div>
+    </section>
+
+    <!-- ПОИСК И ФИЛЬТРЫ -->
+    <section class="filter-panel">
+      <input type="text" id="searchInput" placeholder="Поиск по названию, коду, языку, разделу...">
+      <div class="filter-tabs" id="kindFilterTabs">
+        <button class="f-tab active" data-kind="all">Все</button>
+        <button class="f-tab" data-kind="section">Разделы</button>
+        <button class="f-tab" data-kind="playlist">Плейлисты</button>
+        <button class="f-tab" data-kind="fav">Избранное ★</button>
+      </div>
+    </section>
+
+    <main id="postsContainer" class="posts-list"></main>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ПРОСМОТРА ФОТО -->
+  <div id="imgModal" class="img-modal hidden">
+    <span id="closeImgModal" class="close-img">✕</span>
+    <img id="modalImgView" src="" alt="Preview">
+  </div>
+
+  <script>
+    const FRIEND_KEY = 'BRO_7749';
+    const ADMIN_KEY  = 'MASTER_9900';
+
+    let VAULT_DATA = [];
+    let isAdminMode = false;
+    let currentFilter = 'all';
+    let pendingImageBase64 = '';
+    let editingPostId = null;
+    let favorites = JSON.parse(localStorage.getItem('nsys_favs') || '[]');
+    const decoyView = document.getElementById('decoyView');
+    const vaultView = document.getElementById('vaultView');
+    const adminPanel = document.getElementById('adminPanel');
+    const roleBadge = document.getElementById('roleBadge');
+    const postsContainer = document.getElementById('postsContainer');
+    const searchInput = document.getElementById('searchInput');
+    const syncStatusText = document.getElementById('syncStatusText');
+
+    // Автоматически подхватываем ник и имя текущего репозитория из адреса сайта
+    const autoOwner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : 'zenukart00-png';
+    const autoRepo = location.pathname.split('/').filter(Boolean)[0] || 'Site_private_for_codes';
+
+    document.getElementById('ghOwnerInp').value = localStorage.getItem('gh_owner') || autoOwner;
+    document.getElementById('ghRepoInp').value = localStorage.getItem('gh_repo') || autoRepo;
+    document.getElementById('ghTokenInp').value = localStorage.getItem('gh_token') || '';
+
+    document.getElementById('toggleSyncCfgBtn').onclick = () => {
+      document.getElementById('syncConfigBox').classList.toggle('hidden');
+    };
+
+    document.getElementById('saveTokenBtn').onclick = () => {
+      localStorage.setItem('gh_owner', document.getElementById('ghOwnerInp').value.trim());
+      localStorage.setItem('gh_repo', document.getElementById('ghRepoInp').value.trim());
+      localStorage.setItem('gh_token', document.getElementById('ghTokenInp').value.trim());
+      syncStatusText.textContent = 'Статус: Ключ сохранен. Подключение к облаку...';
+      pushCloudData();
+    };
+
+    function getApiUrl(owner, repo) {
+      const host = ['api', 'github', 'com'].join('.');
+      return `https://${host}/repos/${owner}/${repo}/contents/db.json`;
+    }
+
+    async function fetchCloudData() {
+      const owner = document.getElementById('ghOwnerInp').value.trim() || autoOwner;
+      const repo = document.getElementById('ghRepoInp').value.trim() || autoRepo;
+      try {
+        const res = await fetch(`${getApiUrl(owner, repo)}?t=${Date.now()}`);
+        if (res.ok) {
+          const data = await res.json();
+          const decoded = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ''))));
+          VAULT_DATA = JSON.parse(decoded);
+          syncStatusText.textContent = `Статус: Синхронизировано (${VAULT_DATA.length} зап.)`;
+        } else {
+          syncStatusText.textContent = 'Статус: База db.json еще не создана (опубликуй 1-ю запись)';
+        }
+      } catch (e) {
+        syncStatusText.textContent = 'Статус: Ошибка сети при загрузке базы';
+      }
+      renderAll();
+    }
+
+    async function pushCloudData() {
+      const owner = localStorage.getItem('gh_owner') || autoOwner;
+      const repo = localStorage.getItem('gh_repo') || autoRepo;
+      const token = localStorage.getItem('gh_token');
+      if (!token) {
+        document.getElementById('syncConfigBox').classList.remove('hidden');
+        syncStatusText.textContent = 'Внимание: Вставь GitHub Token выше и нажми «Сохранить»';
+        return;
+      }
+
+      syncStatusText.textContent = 'Статус: Сохранение в облако GitHub...';
+      const apiUrl = getApiUrl(owner, repo);
+
+      try {
+        let sha = null;
+        const getRes = await fetch(`${apiUrl}?t=${Date.now()}`, {
+          headers: { Authorization: `token ${token}` }
+        });
+        if (getRes.ok) {
+          const info = await getRes.json();
+          sha = info.sha;
+        }
+
+        const jsonStr = JSON.stringify(VAULT_DATA, null, 2);
+        const base64Content = btoa(unescape(encodeURIComponent(jsonStr)));
+        const body = { message: 'Real-time vault update', content: base64Content };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: { Authorization: `token ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
+        if (putRes.ok) {
+          syncStatusText.textContent = `Статус: Сохранено в реальном времени (${new Date().toLocaleTimeString()})`;
+        } else {
+          syncStatusText.textContent = 'Ошибка сохранения: проверь токен или имя репозитория';
+        }
+      } catch (e) {
+        syncStatusText.textContent = 'Ошибка соединения с GitHub API';
+      }
+    }
+
+    function checkAccess() {
+      const hash = window.location.hash;
+      if (hash === `#key=${ADMIN_KEY}`) openVault(true);
+      else if (hash === `#key=${FRIEND_KEY}`) openVault(false);
+    }
+
+    function openVault(admin) {
+      isAdminMode = admin;
+      decoyView.classList.add('hidden');
+      vaultView.classList.remove('hidden');
+      document.title = 'NODE // ARCHIVE v4.0';
+      if (admin) {
+        adminPanel.classList.remove('hidden');
+        roleBadge.textContent = 'СОЗДАТЕЛЬ';
+        roleBadge.style.color = '#ffaa00';
+      } else {
+        adminPanel.classList.add('hidden');
+        roleBadge.textContent = 'ДРУГ';
+        roleBadge.style.color = '#00ff88';
+      }
+      fetchCloudData();
+    }
+
+    document.getElementById('panicHideBtn').onclick = () => {
+      vaultView.classList.add('hidden');
+      decoyView.classList.remove('hidden');
+      document.title = '404 Not Found';
+      history.replaceState(null, '', window.location.pathname);
+    };
+
+    let tapCount = 0;
+    document.getElementById('secretTrigger').addEventListener('click', () => {
+      tapCount++;
+      if (tapCount >= 5) {
+        tapCount = 0;
+        const pass = prompt('Ключ доступа:');
+        if (pass === ADMIN_KEY) { window.location.hash = `key=${ADMIN_KEY}`; openVault(true); }
+        else if (pass === FRIEND_KEY) { window.location.hash = `key=${FRIEND_KEY}`; openVault(false); }
+      }
+    });
+
+    document.getElementById('postImageInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 640 / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingImageBase64 = canvas.toDataURL('image/jpeg', 0.65);
+          document.getElementById('imgStatusText').textContent = `Фото готово (${Math.round(pendingImageBase64.length / 1024)} КБ)`;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    const entryKindSel = document.getElementById('entryKind');
+    const groupNameInp = document.getElementById('groupNameInput');
+    entryKindSel.addEventListener('change', () => {
+      if (entryKindSel.value === 'single') groupNameInp.classList.add('hidden');
+      else {
+        groupNameInp.classList.remove('hidden');
+        groupNameInp.placeholder = entryKindSel.value === 'section' ? 'Название раздела (проекта)' : 'Название плейлиста';
+      }
+    });
+
+    function resetEditorForm() {
+      editingPostId = null;
+      document.getElementById('postTitle').value = '';
+      document.getElementById('postGuide').value = '';
+      document.getElementById('postCode').value = '';
+      pendingImageBase64 = '';
+      document.getElementById('imgStatusText').textContent = 'Фото не выбрано';
+      document.getElementById('addPostBtn').textContent = 'Опубликовать в реальном времени';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      renderAll();
+    }
+
+    document.getElementById('cancelEditBtn').onclick = resetEditorForm;
+
+    function startEditingPost(item) {
+      if (!isAdminMode) return;
+      editingPostId = item.id;
+      entryKindSel.value = item.kind || 'single';
+      entryKindSel.dispatchEvent(new Event('change'));
+      groupNameInp.value = item.group || '';
+      document.getElementById('postTitle').value = item.title || '';
+      document.getElementById('postLang').value = item.lang || 'Python';
+      document.getElementById('postGuide').value = item.guide || '';
+      document.getElementById('postCode').value = item.code || '';
+      pendingImageBase64 = item.image || '';
+      document.getElementById('imgStatusText').textContent = item.image ? 'Фото сохранено (можно заменить)' : 'Фото не выбрано';
+      document.getElementById('addPostBtn').textContent = 'Сохранить изменения';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      adminPanel.scrollIntoView({ behavior: 'smooth' });
+      renderAll();
+    }
+
+    document.getElementById('addPostBtn').onclick = () => {
+      const kind = entryKindSel.value;
+      const group = kind === 'single' ? '' : (groupNameInp.value.trim() || (kind === 'section' ? 'Общий проект' : 'Общий плейлист'));
+      const title = document.getElementById('postTitle').value.trim() || 'Без названия';
+      const lang = document.getElementById('postLang').value;
+      const guide = document.getElementById('postGuide').value.trim();
+      const code = document.getElementById('postCode').value;
+
+      if (editingPostId !== null) {
+        const idx = VAULT_DATA.findIndex(x => x.id === editingPostId);
+        if (idx !== -1) VAULT_DATA[idx] = { id: editingPostId, kind, group, title, lang, guide, code, image: pendingImageBase64 };
+      } else {
+        const newObj = { id: Date.now(), kind, group, title, lang, guide, code, image: pendingImageBase64 };
+        if (kind === 'section') VAULT_DATA.push(newObj);
+        else VAULT_DATA.unshift(newObj);
+      }
+
+      resetEditorForm();
+      pushCloudData();
+    };
+
+    document.getElementById('copyFriendLinkBtn').onclick = () => {
+      const url = `${window.location.href.split('#')[0]}#key=${FRIEND_KEY}`;
+      navigator.clipboard.writeText(url);
+      alert('Ссылка для друга скопирована:\n' + url);
+    };
+
+    document.querySelectorAll('.f-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.f-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentFilter = tab.getAttribute('data-kind');
+        renderAll();
+      });
+    });
+
+    searchInput.addEventListener('input', renderAll);
+
+    function toggleFavorite(id) {
+      if (favorites.includes(id)) favorites = favorites.filter(f => f !== id);
+      else favorites.push(id);
+      localStorage.setItem('nsys_favs', JSON.stringify(favorites));
+      renderAll();
+    }
+
+    function deleteItem(id) {
+      if (favorites.includes(id)) {
+        alert('Эта запись в Избранном (★)! Снимите звездочку перед удалением.');
+        return;
+      }
+      VAULT_DATA = VAULT_DATA.filter(item => item.id !== id);
+      renderAll();
+      if (isAdminMode) pushCloudData();
+    }
+
+    function deleteGroup(groupName) {
+      const hasFav = VAULT_DATA.some(item => item.group === groupName && favorites.includes(item.id));
+      if (hasFav) {
+        alert('В этой группе есть записи в Избранном (★)! Сначала уберите их из избранного.');
+        return;
+      }
+      VAULT_DATA = VAULT_DATA.filter(item => item.group !== groupName);
+      renderAll();
+      if (isAdminMode) pushCloudData();
+    }
+
+    document.getElementById('closeImgModal').onclick = () => document.getElementById('imgModal').classList.add('hidden');
+
+    function attachLongPress(el, item) {
+      if (!isAdminMode) return;
+      let timer = null;
+      const start = () => { timer = setTimeout(() => startEditingPost(item), 600); };
+      const cancel = () => clearTimeout(timer);
+      el.addEventListener('pointerdown', start);
+      el.addEventListener('pointerup', cancel);
+      el.addEventListener('pointerleave', cancel);
+      el.addEventListener('contextmenu', e => { e.preventDefault(); startEditingPost(item); });
+    }
+    function createPostCardElement(item) {
+      const card = document.createElement('article');
+      card.className = `post-card ${editingPostId === item.id ? 'editing-highlight' : ''}`;
+      attachLongPress(card, item);
+
+      const linesCount = item.code ? item.code.split('\n').length : 0;
+      const top = document.createElement('div');
+      top.className = 'row-between';
+      top.innerHTML = `<span class="post-title">${escapeHtml(item.title)}</span>`;
+
+      const topRight = document.createElement('div');
+      topRight.className = 'btn-row';
+      topRight.innerHTML = `<span class="lang-tag">${escapeHtml(item.lang)}${linesCount ? ` (${linesCount} стр.)` : ''}</span>`;
+
+      const cardBody = document.createElement('div');
+      cardBody.className = 'hidden';
+      cardBody.style.marginTop = '8px';
+      cardBody.style.paddingTop = '8px';
+      cardBody.style.borderTop = '1px solid #162847';
+
+      const cardToggleBtn = document.createElement('button');
+      cardToggleBtn.className = 'mini-btn';
+      cardToggleBtn.textContent = '▶';
+      cardToggleBtn.onclick = () => {
+        const isHidden = cardBody.classList.toggle('hidden');
+        cardToggleBtn.textContent = isHidden ? '▶' : '▼';
+      };
+
+      topRight.appendChild(cardToggleBtn);
+      top.appendChild(topRight);
+      card.appendChild(top);
+
+      if (item.guide) {
+        const g = document.createElement('div');
+        g.className = 'post-guide'; g.textContent = item.guide;
+        cardBody.appendChild(g);
+      }
+      if (item.image) {
+        const imgToggle = document.createElement('button');
+        imgToggle.className = 'mini-btn full-btn';
+        imgToggle.style.marginBottom = '6px'; imgToggle.style.textAlign = 'left';
+        imgToggle.textContent = '▶ Показать фото';
+
+        const img = document.createElement('img');
+        img.className = 'post-img hidden'; img.src = item.image;
+        img.onclick = () => { document.getElementById('modalImgView').src = item.image; document.getElementById('imgModal').classList.remove('hidden'); };
+
+        imgToggle.onclick = () => {
+          const isHidden = img.classList.toggle('hidden');
+          imgToggle.textContent = isHidden ? '▶ Показать фото' : '▼ Свернуть фото';
+        };
+        cardBody.append(imgToggle, img);
+      }
+      if (item.code) {
+        const toggleBtn = document.createElement('button');
+        toggleBtn.className = 'mini-btn full-btn';
+        toggleBtn.style.marginBottom = '6px'; toggleBtn.style.textAlign = 'left';
+        toggleBtn.textContent = `▶ Показать код (${linesCount} стр.)`;
+
+        const pre = document.createElement('pre');
+        pre.className = 'code-block hidden'; pre.textContent = item.code;
+
+        toggleBtn.onclick = () => {
+          const isHidden = pre.classList.toggle('hidden');
+          toggleBtn.textContent = isHidden ? `▶ Показать код (${linesCount} стр.)` : `▼ Свернуть код (${linesCount} стр.)`;
+        };
+        cardBody.append(toggleBtn, pre);
+      }
+
+      const footer = document.createElement('div');
+      footer.className = 'row-between';
+      footer.style.marginTop = '8px';
+      const leftBtns = document.createElement('div');
+      leftBtns.className = 'btn-row';
+
+      if (item.code) {
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'mini-btn'; copyBtn.textContent = 'Копировать';
+        copyBtn.onclick = () => {
+          navigator.clipboard.writeText(item.code);
+          copyBtn.textContent = 'Скопировано!';
+          setTimeout(() => copyBtn.textContent = 'Копировать', 1400);
+        };
+        leftBtns.appendChild(copyBtn);
+      }
+
+      const isFav = favorites.includes(item.id);
+      const favBtn = document.createElement('button');
+      favBtn.className = `mini-btn fav-btn ${isFav ? 'active' : ''}`;
+      favBtn.textContent = isFav ? '★ Защищено' : '☆ В избранное';
+      favBtn.onclick = () => toggleFavorite(item.id);
+      leftBtns.appendChild(favBtn);
+      footer.appendChild(leftBtns);
+
+      if (isAdminMode) {
+        const rightBtns = document.createElement('div');
+        rightBtns.className = 'btn-row';
+        const editBtn = document.createElement('button');
+        editBtn.className = 'mini-btn warn-btn'; editBtn.textContent = '✎';
+        editBtn.onclick = () => startEditingPost(item);
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'mini-btn danger-btn';
+        delBtn.textContent = isFav ? '★' : 'Удалить';
+        delBtn.disabled = isFav;
+        delBtn.onclick = () => deleteItem(item.id);
+
+        rightBtns.append(editBtn, delBtn);
+        footer.appendChild(rightBtns);
+      }
+      cardBody.appendChild(footer);
+      card.appendChild(cardBody);
+      return card;
+    }
+
+    function renderAll() {
+      postsContainer.innerHTML = '';
+      const q = searchInput.value.toLowerCase();
+      const filtered = VAULT_DATA.filter(item => {
+        const matchText = item.title.toLowerCase().includes(q) || item.guide.toLowerCase().includes(q) || item.lang.toLowerCase().includes(q) || (item.group && item.group.toLowerCase().includes(q));
+        if (!matchText) return false;
+        if (currentFilter === 'fav') return favorites.includes(item.id);
+        if (currentFilter !== 'all') return item.kind === currentFilter;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        postsContainer.innerHTML = '<div class="card hint-text">Записей пока нет.</div>';
+        return;
+      }
+
+      const renderedGroups = new Set();
+      filtered.forEach(item => {
+        if (item.kind === 'single') { postsContainer.appendChild(createPostCardElement(item)); return; }
+        if (renderedGroups.has(item.group)) return;
+        renderedGroups.add(item.group);
+
+        const groupItems = filtered.filter(x => x.group === item.group);
+        const box = document.createElement('div');
+        box.className = 'group-container';
+
+        const gHead = document.createElement('div');
+        gHead.className = 'row-between';
+        const badgeClass = item.kind === 'section' ? 'badge-section' : 'badge-playlist';
+        const badgeLabel = item.kind === 'section' ? 'РАЗДЕЛ' : 'ПЛЕЙЛИСТ';
+        gHead.innerHTML = `<div><span class="group-badge ${badgeClass}">${badgeLabel}</span> <b>${escapeHtml(item.group)}</b></div>`;
+
+        const headActions = document.createElement('div');
+        headActions.className = 'btn-row';
+        const bodyWrap = document.createElement('div');
+        bodyWrap.className = 'hidden';
+        bodyWrap.style.marginTop = '10px';
+        bodyWrap.style.paddingTop = '8px';
+        bodyWrap.style.borderTop = '1px solid #1a3157';
+
+        const grpToggleBtn = document.createElement('button');
+        grpToggleBtn.className = 'mini-btn';
+        grpToggleBtn.textContent = `▶ Открыть (${groupItems.length})`;
+        grpToggleBtn.onclick = () => {
+          const isHidden = bodyWrap.classList.toggle('hidden');
+          grpToggleBtn.textContent = isHidden ? `▶ Открыть (${groupItems.length})` : `▼ Свернуть (${groupItems.length})`;
+        };
+        headActions.appendChild(grpToggleBtn);
+
+        if (isAdminMode) {
+          const delGrp = document.createElement('button');
+          delGrp.className = 'mini-btn danger-btn';
+          delGrp.textContent = 'Удалить';
+          delGrp.onclick = () => deleteGroup(item.group);
+          headActions.appendChild(delGrp);
+        }
+        gHead.appendChild(headActions);
+        box.appendChild(gHead);
+
+        if (item.kind === 'section') {
+          const tabsRow = document.createElement('div');
+          tabsRow.className = 'section-tabs';
+          const slot = document.createElement('div');
+          const activeIdx = Math.max(0, groupItems.findIndex(x => x.id === editingPostId));
+
+          groupItems.forEach((fItem, idx) => {
+            const tBtn = document.createElement('button');
+            tBtn.className = `sec-file-tab ${idx === activeIdx ? 'active' : ''}`;
+            tBtn.textContent = fItem.title;
+            attachLongPress(tBtn, fItem);
+            tBtn.onclick = () => {
+              tabsRow.querySelectorAll('.sec-file-tab').forEach(b => b.classList.remove('active'));
+              tBtn.classList.add('active');
+              slot.innerHTML = ''; slot.appendChild(createPostCardElement(fItem));
+            };
+            tabsRow.appendChild(tBtn);
+          });
+          slot.appendChild(createPostCardElement(groupItems[activeIdx]));
+          bodyWrap.append(tabsRow, slot);
+        } else {
+          groupItems.forEach(pItem => bodyWrap.appendChild(createPostCardElement(pItem)));
+        }
+        box.appendChild(bodyWrap);
+        postsContainer.appendChild(box);
+      });
+    }
+
+    function escapeHtml(str) {
+      const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+      return String(str).replace(/[&<>"']/g, m => map[m]);
+    }
+
+    window.addEventListener('hashchange', checkAccess);
+    checkAccess();
+  </script>
+</body>
+</html>
