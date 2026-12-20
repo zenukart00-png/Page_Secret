@@ -405,6 +405,18 @@
     </div>
   </div>
 
+  <!-- МОДАЛКА ПОДТВЕРЖДЕНИЯ УДАЛЕНИЯ -->
+  <div id="confirmModal" class="modal-box hidden">
+    <div class="modal-content" style="border-color: var(--red);">
+      <div class="label" style="color: var(--red); margin-bottom: 8px;">ПОДТВЕРЖДЕНИЕ УДАЛЕНИЯ</div>
+      <div id="confirmText" style="font-size: 13px; margin-bottom: 14px; line-height: 1.4;"></div>
+      <div class="btn-row">
+        <button id="confirmCancelBtn" class="mini-btn" style="flex: 1;">Отмена</button>
+        <button id="confirmOkBtn" class="mini-btn danger-btn" style="flex: 1;">Удалить</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const FRIEND_KEY = 'BRO_7749';
     const ADMIN_KEY  = 'MASTER_9900';
@@ -521,6 +533,7 @@
     }
 
     function checkAccess() {
+      if (skipHashCheck) { skipHashCheck = false; return; }
       const hash = window.location.hash;
       if (hash === `#key=${ADMIN_KEY}`) {
         if (verifyAdmin()) openVault(true);
@@ -555,6 +568,7 @@
     };
 
     let tapCount = 0;
+    let skipHashCheck = false;
     document.getElementById('secretTrigger').addEventListener('click', () => {
       tapCount++;
       if (tapCount >= 5) {
@@ -562,13 +576,17 @@
         const pass = prompt('Ключ доступа:');
         if (pass === ADMIN_KEY) {
           if (verifyAdmin()) {
+            skipHashCheck = true;
             window.location.hash = `key=${ADMIN_KEY}`;
             openVault(true);
           } else {
             alert('Доступ запрещён: неверный юзер!');
           }
+        } else if (pass === FRIEND_KEY) {
+          skipHashCheck = true;
+          window.location.hash = `key=${FRIEND_KEY}`;
+          openVault(false);
         }
-        else if (pass === FRIEND_KEY) { window.location.hash = `key=${FRIEND_KEY}`; openVault(false); }
       }
     });
 
@@ -707,17 +725,29 @@
       if (isAdminMode) pushCloudData();
     };
 
+    function askConfirm(text, onConfirm) {
+      document.getElementById('confirmText').textContent = text;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      document.getElementById('confirmCancelBtn').onclick = () => modal.classList.add('hidden');
+      document.getElementById('confirmOkBtn').onclick = () => {
+        modal.classList.add('hidden');
+        onConfirm();
+      };
+    }
+
     function deleteItem(id) {
       if (favorites.includes(id)) {
         alert('Эта запись в Избранном (★)! Снимите звёздочку перед удалением.');
         return;
       }
-      if (!confirm('Переместить эту запись в «Удалённые»?')) return;
-      const target = VAULT_DATA.find(x => x.id === id);
-      if (target) target.deletedAt = Date.now();
-      renderAll();
-      showUndoToast('Запись удалена (доступна в корзине 24ч)', [id]);
-      if (isAdminMode) pushCloudData();
+      askConfirm('Переместить эту запись в «Удалённые»?', () => {
+        const target = VAULT_DATA.find(x => x.id === id);
+        if (target) target.deletedAt = Date.now();
+        renderAll();
+        showUndoToast('Запись удалена (доступна в корзине 24ч)', [id]);
+        if (isAdminMode) pushCloudData();
+      });
     }
 
     function deleteGroup(groupName) {
@@ -726,19 +756,20 @@
         alert('В этой группе есть записи в Избранном (★)! Сначала уберите их из избранного.');
         return;
       }
-      if (!confirm(`Удалить всю группу «${groupName}» в корзину?`)) return;
-      const affectedIds = [];
-      const now = Date.now();
-      VAULT_DATA.forEach(item => {
-        if (!item.deletedAt && item.group === groupName) {
-          item.deletedAt = now;
-          affectedIds.push(item.id);
-        }
+      askConfirm(`Удалить всю группу «${groupName}» в корзину?`, () => {
+        const affectedIds = [];
+        const now = Date.now();
+        VAULT_DATA.forEach(item => {
+          if (!item.deletedAt && item.group === groupName) {
+            item.deletedAt = now;
+            affectedIds.push(item.id);
+          }
+        });
+        renderAll();
+        showUndoToast(`Группа «${groupName}» удалена`, affectedIds);
+        if (isAdminMode) pushCloudData();
       });
-      renderAll();
-      showUndoToast(`Группа «${groupName}» удалена`, affectedIds);
-      if (isAdminMode) pushCloudData();
-    } 
+    }
 
     document.getElementById('closeImgModal').onclick = () => document.getElementById('imgModal').classList.add('hidden');
 
@@ -997,6 +1028,10 @@
       const playlists = new Set(active.filter(x => x.kind === 'playlist').map(x => x.group)).size;
 
       const byLang = {};
+      document.querySelectorAll('#postLang option').forEach(opt => {
+        byLang[opt.value] = 0;
+      });
+
       let totalLines = 0;
       active.forEach(item => {
         const l = item.lang || 'Без языка';
@@ -1006,7 +1041,7 @@
 
       const langRows = Object.entries(byLang)
         .sort((a, b) => b[1] - a[1])
-        .map(([lang, count]) => `<div class="stat-row"><span>${escapeHtml(lang)}</span><b>${count} шт.</b></div>`)
+        .map(([lang, count]) => `<div class="stat-row"><span>${escapeHtml(lang)}</span><b style="color:${count > 0 ? 'var(--cyan)' : 'var(--muted)'};">${count} шт.</b></div>`)
         .join('');
 
       document.getElementById('statsBody').innerHTML = `
@@ -1015,7 +1050,7 @@
         <div class="stat-row"><span>Плейлисты (подборки)</span><b>${playlists}</b></div>
         <div class="stat-row"><span>Всего строк кода</span><b>${totalLines}</b></div>
         <div class="label" style="margin: 10px 0 6px;">ПО ТИПАМ И ЯЗЫКАМ:</div>
-        ${langRows || '<div class="hint-text">Записей пока нет</div>'}
+        ${langRows}
       `;
       document.getElementById('statsModal').classList.remove('hidden');
     };
