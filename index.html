@@ -272,6 +272,17 @@
     .wish-done { text-decoration: line-through; opacity: 0.6; }
     .progress-wrap { background: #0c172a; border: 1px solid #1f3b68; border-radius: 4px; height: 8px; overflow: hidden; margin: 6px 0 10px; }
     .progress-fill { background: var(--green); height: 100%; transition: width 0.25s; }
+
+    /* 7. ПРОФИЛИ, КОММЕНТАРИИ И ЛАЙКИ (v7.0) */
+    .avatar-circle { width: 32px; height: 32px; border-radius: 50%; background: #13284a; border: 1px solid var(--cyan); display: flex; align-items: center; justify-content: center; font-size: 16px; object-fit: cover; flex-shrink: 0; }
+    .user-tag { font-size: 10px; padding: 1px 6px; border-radius: 3px; background: #1b3664; color: var(--cyan); border: 1px solid var(--cyan); }
+    .user-tag.admin-tag { background: rgba(255, 170, 0, 0.15); color: var(--orange); border-color: var(--orange); }
+    .comment-box { background: #091324; border: 1px solid #1a3158; border-radius: 5px; padding: 8px; margin-top: 8px; }
+    .comment-item { border-bottom: 1px solid #152847; padding: 6px 0; font-size: 12px; }
+    .comment-item:last-child { border-bottom: none; }
+    .admin-like-badge { display: inline-block; font-size: 10px; color: #ff5577; background: rgba(255, 85, 119, 0.12); border: 1px solid #ff5577; border-radius: 4px; padding: 1px 5px; margin-top: 4px; }
+    .emoji-pick { font-size: 18px; padding: 4px 6px; background: var(--bg-input); border: 1px solid #233f6e; border-radius: 4px; cursor: pointer; }
+    .emoji-pick.active { border-color: var(--cyan); background: #163059; }
   </style>
 </head>
 <body>
@@ -290,12 +301,13 @@
     <header class="vault-header">
       <div class="v-brand">
         <span class="v-dot"></span>
-        <span>ARCHIVE v6.5</span>
+        <span>ARCHIVE v7.0</span>
       </div>
       <div class="header-actions">
         <span class="v-role-badge" id="roleBadge">Гость</span>
         <button id="statsBtn" class="mini-btn" title="Статистика архива">Стата</button>
         <button id="devlogBtn" class="mini-btn" title="Дневник разработчика">Дневник</button>
+        <button id="profileBtn" class="mini-btn" title="Мой профиль">Профиль</button>
         <button id="panicHideBtn" class="mini-btn danger-btn" title="Скрыть под 404">404</button>
       </div>
     </header>
@@ -309,6 +321,10 @@
           <button id="openTrashBtn" class="mini-btn danger-btn">Корзина ⌫ (0)</button>
           <button id="toggleSyncCfgBtn" class="mini-btn warn-btn">Облако ⚙</button>
         </div>
+      </div>
+      <div class="row-between" style="background:#0a1426; padding:6px 8px; border-radius:4px; margin-bottom:8px; border:1px solid #2b4570;">
+            <span id="usersCountStat" style="font-size:11px; color:var(--cyan);">👥 Юзеров: 0 | Админов: 0</span>
+            <button id="manageUsersBtn" class="mini-btn warn-btn">Теги юзеров</button>
       </div>
 
       <!-- НАСТРОЙКА АВТОСОХРАНЕНИЯ НА GITHUB -->
@@ -380,6 +396,7 @@
         <button class="f-tab" data-kind="section">Разделы</button>
         <button class="f-tab" data-kind="playlist">Плейлисты</button>
         <button class="f-tab" data-kind="fav">Избранное ★</button>
+        <button class="f-tab" data-kind="liked">Лайкнутые ❤️</button>
       </div>
     </section>
 
@@ -468,20 +485,58 @@
 
       <!-- ВКЛАДКА 2: СПИСОК ЖЕЛАНИЙ (WISHLIST) -->
       <div id="devlogPaneWish" class="hidden">
+        <div class="devlog-tabs">
+          <button id="subWishUsersBtn" class="mini-btn active" style="flex:1;">От пользователей</button>
+          <button id="subWishAdminBtn" class="mini-btn" style="flex:1;">От админа</button>
+        </div>
         <div class="row-between">
           <span class="hint-text">Прогресс выполнения идей:</span>
           <span id="wishProgressText" style="font-size:11px; color:var(--green);">0%</span>
         </div>
         <div class="progress-wrap"><div id="wishProgressFill" class="progress-fill" style="width:0%;"></div></div>
 
-        <div id="wishAdminForm" class="hidden" style="margin-bottom:10px;">
+        <div id="wishAddForm" style="margin-bottom:10px;">
           <div class="btn-row">
-            <input id="wishInp" type="text" placeholder="Новая идея или фича для сайта..." style="flex:1;">
+            <input id="wishInp" type="text" placeholder="Добавить желание / идею..." style="flex:1;">
             <button id="addWishBtn" class="mini-btn warn-btn">+</button>
           </div>
         </div>
         <div id="wishList"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА РЕГИСТРАТУРЫ И ПРОФИЛЯ -->
+  <div id="profileModal" class="modal-box hidden">
+    <div class="modal-content" style="border-color: var(--cyan);">
+      <div class="row-between" style="margin-bottom: 10px;">
+        <span class="label" style="color: var(--cyan);">👤 РЕГИСТРАТУРА // ПРОФИЛЬ</span>
+        <button id="closeProfileBtn" class="mini-btn danger-btn">✕</button>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;" id="emojiPicker">
+        <button type="button" class="emoji-pick active" data-ava="👨‍💻">👨‍💻</button>
+        <button type="button" class="emoji-pick" data-ava="🦊">🦊</button>
+        <button type="button" class="emoji-pick" data-ava="👾">👾</button>
+        <button type="button" class="emoji-pick" data-ava="🚀">🚀</button>
+        <button type="button" class="emoji-pick" data-ava="⚡">⚡</button>
+        <button type="button" class="emoji-pick" data-ava="🛡️">🛡️</button>
+      </div>
+      <input id="profNameInp" type="text" placeholder="Имя пользователя (напр. Артем)" style="margin-bottom:6px;">
+      <input id="profHandleInp" type="text" placeholder="Никнейм через @ (напр. @zenuk)" style="margin-bottom:6px;">
+      <input id="profStackInp" type="text" placeholder="Любимый стек / Девиз (напр. C++ & Rust)" style="margin-bottom:6px;">
+      <textarea id="profBioInp" rows="2" placeholder="Коротко о себе (биография)..." style="margin-bottom:8px;"></textarea>
+      <button id="saveProfileBtn" class="mini-btn warn-btn" style="width:100%;">Сохранить профиль</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ВЫДАЧИ ТЕГОВ (АДМИН) -->
+  <div id="usersModal" class="modal-box hidden">
+    <div class="modal-content" style="border-color: var(--orange);">
+      <div class="row-between" style="margin-bottom: 10px;">
+        <span class="label" style="color: var(--orange);">УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ И ТЕГАМИ</span>
+        <button id="closeUsersBtn" class="mini-btn danger-btn">✕</button>
+      </div>
+      <div id="usersManageList"></div>
     </div>
   </div>
 
@@ -615,17 +670,20 @@
       isAdminMode = admin;
       decoyView.classList.add('hidden');
       vaultView.classList.remove('hidden');
-      document.title = 'NODE // ARCHIVE v4.0';
+      document.title = 'ARCHIVE v7.0';
       if (admin) {
         adminPanel.classList.remove('hidden');
-        roleBadge.textContent = 'СОЗДАТЕЛЬ';
+        roleBadge.textContent = 'Админ';
         roleBadge.style.color = '#ffaa00';
       } else {
         adminPanel.classList.add('hidden');
-        roleBadge.textContent = 'ДРУГ';
+        roleBadge.textContent = 'Гость';
         roleBadge.style.color = '#00ff88';
       }
       fetchCloudData();
+      if (!localStorage.getItem('node_user_id')) {
+        setTimeout(() => document.getElementById('profileBtn').click(), 300);
+      }
     }
 
     document.getElementById('panicHideBtn').onclick = () => {
@@ -943,6 +1001,19 @@
       favBtn.textContent = isFav ? '★ Защищено' : '☆ В избранное';
       favBtn.onclick = () => toggleFavorite(item.id);
       leftBtns.appendChild(favBtn);
+      const likes = item.likes || [];
+      const isLiked = likes.includes(getMyUserId());
+      const likeBtn = document.createElement('button');
+      likeBtn.className = `mini-btn ${isLiked ? 'danger-btn' : ''}`;
+      likeBtn.textContent = `${isLiked ? '❤️' : '🤍'} ${likes.length}`;
+      likeBtn.onclick = () => togglePostLike(item.id);
+      leftBtns.appendChild(likeBtn);
+
+      const comments = item.comments || [];
+      const cmtBtn = document.createElement('button');
+      cmtBtn.className = 'mini-btn';
+      cmtBtn.textContent = `💬 ${comments.length}`;
+      leftBtns.appendChild(cmtBtn);
       footer.appendChild(leftBtns);
 
       if (isAdminMode) {
@@ -962,12 +1033,16 @@
         footer.appendChild(rightBtns);
       }
       cardBody.appendChild(footer);
+      const cmtWrap = buildCommentsSection(item);
+      cmtBtn.onclick = () => cmtWrap.classList.toggle('hidden');
+      cardBody.appendChild(cmtWrap);
       card.appendChild(cardBody);
       return card;
     }
 
     function renderAll() {
       purgeExpiredTrash();
+      updateUsersCounter();
       postsContainer.innerHTML = '';
       const q = searchInput.value.toLowerCase();
       const filtered = VAULT_DATA.filter(item => {
@@ -976,6 +1051,7 @@
         const matchText = item.title.toLowerCase().includes(q) || item.guide.toLowerCase().includes(q) || item.lang.toLowerCase().includes(q) || (item.group && item.group.toLowerCase().includes(q));
         if (!matchText) return false;
         if (currentFilter === 'fav') return favorites.includes(item.id);
+        if (currentFilter === 'liked') return (item.likes || []).includes(getMyUserId());
         if (currentFilter !== 'all') return item.kind === currentFilter;
         return true;
       });
@@ -1224,39 +1300,66 @@
       if (isAdminMode) pushCloudData();
     };
 
+    let wishSubTab = 'users';
+
     function renderWishlist() {
-      document.getElementById('wishAdminForm').classList.toggle('hidden', !isAdminMode);
       const list = document.getElementById('wishList');
-      const wishes = VAULT_DATA.filter(x => !x.deletedAt && x.kind === 'wishlist');
+      const wishes = VAULT_DATA.filter(x => !x.deletedAt && x.kind === 'wishlist' && (x.ownerType || 'admin') === wishSubTab);
       const doneCount = wishes.filter(x => x.done).length;
       const pct = wishes.length ? Math.round((doneCount / wishes.length) * 100) : 0;
 
       document.getElementById('wishProgressText').textContent = `${doneCount}/${wishes.length} (${pct}%)`;
       document.getElementById('wishProgressFill').style.width = `${pct}%`;
 
+      const canAdd = isAdminMode ? (wishSubTab === 'admin') : (wishSubTab === 'users');
+      document.getElementById('wishAddForm').classList.toggle('hidden', !canAdd);
+
       if (!wishes.length) {
-        list.innerHTML = '<div class="hint-text">Список желаний пока пуст</div>';
+        list.innerHTML = '<div class="hint-text">В этом разделе пока нет желаний</div>';
         return;
       }
 
       list.innerHTML = wishes.map(w => {
+        const authorBadge = w.author ? ` <span class="hint-text">(${escapeHtml(w.author)})</span>` : '';
         const btns = isAdminMode ? `
           <div class="btn-row">
             <button class="mini-btn" onclick="toggleWish(${w.id})">${w.done ? '↩️' : '✅'}</button>
             <button class="mini-btn danger-btn" onclick="deleteWish(${w.id})">✕</button>
           </div>` : `<span>${w.done ? '✅' : '⏳'}</span>`;
         return `<div class="wish-item">
-          <span class="${w.done ? 'wish-done' : ''}">${escapeHtml(w.title)}</span>
+          <span class="${w.done ? 'wish-done' : ''}">${escapeHtml(w.title)}${authorBadge}</span>
           ${btns}
         </div>`;
       }).join('');
     }
 
+    document.getElementById('subWishUsersBtn').onclick = () => {
+      wishSubTab = 'users';
+      document.getElementById('subWishUsersBtn').classList.add('active');
+      document.getElementById('subWishAdminBtn').classList.remove('active');
+      renderWishlist();
+    };
+
+    document.getElementById('subWishAdminBtn').onclick = () => {
+      wishSubTab = 'admin';
+      document.getElementById('subWishAdminBtn').classList.add('active');
+      document.getElementById('subWishUsersBtn').classList.remove('active');
+      renderWishlist();
+    };
+
     document.getElementById('addWishBtn').onclick = () => {
       const inp = document.getElementById('wishInp');
       const title = inp.value.trim();
       if (!title) return;
-      VAULT_DATA.push({ id: Date.now(), kind: 'wishlist', title, done: false });
+      const me = getMyProfile();
+      VAULT_DATA.push({
+        id: Date.now(),
+        kind: 'wishlist',
+        ownerType: isAdminMode ? 'admin' : 'users',
+        author: me ? me.handle : (isAdminMode ? '@admin' : '@user'),
+        title,
+        done: false
+      });
       inp.value = '';
       renderWishlist();
       if (isAdminMode) pushCloudData();
@@ -1272,6 +1375,248 @@
     window.deleteWish = (id) => {
       VAULT_DATA = VAULT_DATA.filter(x => x.id !== id);
       renderWishlist();
+      if (isAdminMode) pushCloudData();
+    };
+
+    // === ПРОФИЛИ, ТЕГИ, ЛАЙКИ И КОММЕНТАРИИ (v7.0) ===
+    const USER_TAGS = ['Новичок', 'Пользователь', 'Про-кодер', 'Тестер', 'Баг-хантер', 'Модератор', 'Легенда'];
+    let selectedAvatar = '👨‍💻';
+
+    function getMyUserId() {
+      let uid = localStorage.getItem('node_user_id');
+      if (!uid) {
+        uid = 'u_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        localStorage.setItem('node_user_id', uid);
+      }
+      return uid;
+    }
+
+    function getAllUsers() {
+      return VAULT_DATA.filter(x => !x.deletedAt && x.kind === 'user_profile');
+    }
+
+    function getMyProfile() {
+      const uid = localStorage.getItem('node_user_id');
+      return getAllUsers().find(u => u.uid === uid);
+    }
+
+    function updateUsersCounter() {
+      const users = getAllUsers();
+      const admins = users.filter(u => u.isAdmin).length;
+      const regular = users.length - admins;
+      const el = document.getElementById('usersCountStat');
+      if (el) el.textContent = `👥 Юзеров: ${regular} | Админов: ${admins}`;
+    }
+
+    document.querySelectorAll('.emoji-pick').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.emoji-pick').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedAvatar = btn.dataset.ava;
+      };
+    });
+
+    document.getElementById('profileBtn').onclick = () => {
+      const me = getMyProfile();
+      if (me) {
+        document.getElementById('profNameInp').value = me.name || '';
+        document.getElementById('profHandleInp').value = me.handle || '';
+        document.getElementById('profStackInp').value = me.stack || '';
+        document.getElementById('profBioInp').value = me.bio || '';
+        selectedAvatar = me.avatar || '👨‍💻';
+        document.querySelectorAll('.emoji-pick').forEach(b => b.classList.toggle('active', b.dataset.ava === selectedAvatar));
+      }
+      document.getElementById('profileModal').classList.remove('hidden');
+    };
+    document.getElementById('closeProfileBtn').onclick = () => document.getElementById('profileModal').classList.add('hidden');
+
+    document.getElementById('saveProfileBtn').onclick = () => {
+      const name = document.getElementById('profNameInp').value.trim();
+      let handle = document.getElementById('profHandleInp').value.trim();
+      const stack = document.getElementById('profStackInp').value.trim();
+      const bio = document.getElementById('profBioInp').value.trim();
+      if (!name || !handle) { alert('Укажите имя и @никнейм!'); return; }
+      if (!handle.startsWith('@')) handle = '@' + handle;
+
+      const uid = getMyUserId();
+      let existing = getAllUsers().find(u => u.uid === uid);
+      if (existing) {
+        existing.name = name;
+        existing.handle = handle;
+        existing.stack = stack;
+        existing.bio = bio;
+        existing.avatar = selectedAvatar;
+        if (isAdminMode) { existing.isAdmin = true; existing.tag = 'АДМИН'; }
+      } else {
+        VAULT_DATA.push({
+          id: Date.now(),
+          kind: 'user_profile',
+          uid,
+          name,
+          handle,
+          stack,
+          bio,
+          avatar: selectedAvatar,
+          isAdmin: isAdminMode,
+          tag: isAdminMode ? 'АДМИН' : 'Новичок'
+        });
+      }
+      document.getElementById('profileModal').classList.add('hidden');
+      updateUsersCounter();
+      renderAll();
+      if (isAdminMode) pushCloudData();
+    };
+
+    document.getElementById('manageUsersBtn').onclick = () => {
+      const list = document.getElementById('usersManageList');
+      const users = getAllUsers();
+      if (!users.length) {
+        list.innerHTML = '<div class="hint-text">Пока никто не зарегистрировался</div>';
+      } else {
+        list.innerHTML = users.map(u => {
+          const opts = USER_TAGS.map(t => `<option value="${t}" ${u.tag === t ? 'selected' : ''}>${t}</option>`).join('');
+          const tagControl = u.isAdmin
+            ? `<span class="user-tag admin-tag">АДМИН</span>`
+            : `<select onchange="setUserTag('${u.uid}', this.value)" style="width:auto; padding:4px; font-size:11px;">${opts}</select>`;
+          return `<div class="wish-item">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div class="avatar-circle">${escapeHtml(u.avatar || '👨‍💻')}</div>
+              <div>
+                <div><b>${escapeHtml(u.name)}</b> <span style="color:var(--cyan);">${escapeHtml(u.handle)}</span></div>
+                <div class="hint-text">${escapeHtml(u.stack || '')} • ${escapeHtml(u.bio || '')}</div>
+              </div>
+            </div>
+            ${tagControl}
+          </div>`;
+        }).join('');
+      }
+      document.getElementById('usersModal').classList.remove('hidden');
+    };
+    document.getElementById('closeUsersBtn').onclick = () => document.getElementById('usersModal').classList.add('hidden');
+
+    window.setUserTag = (uid, newTag) => {
+      const u = getAllUsers().find(x => x.uid === uid);
+      if (u) {
+        u.tag = newTag;
+        renderAll();
+        if (isAdminMode) pushCloudData();
+      }
+    };
+
+    window.togglePostLike = (postId) => {
+      const post = VAULT_DATA.find(x => x.id === postId);
+      if (!post) return;
+      if (!post.likes) post.likes = [];
+      const uid = getMyUserId();
+      const idx = post.likes.indexOf(uid);
+      if (idx === -1) post.likes.push(uid);
+      else post.likes.splice(idx, 1);
+      renderAll();
+      if (isAdminMode) pushCloudData();
+    };
+
+    function buildCommentsSection(item) {
+      const wrap = document.createElement('div');
+      wrap.className = 'comment-box hidden';
+
+      const listDiv = document.createElement('div');
+      const comments = item.comments || [];
+
+      if (!comments.length) {
+        listDiv.innerHTML = '<div class="hint-text" style="margin-bottom:6px;">Комментариев пока нет. Будьте первым!</div>';
+      } else {
+        listDiv.innerHTML = comments.map(c => {
+          const prof = getAllUsers().find(u => u.uid === c.uid);
+          const ava = prof ? prof.avatar : (c.avatar || '👨‍💻');
+          const name = prof ? prof.name : (c.name || 'Участник');
+          const handle = prof ? prof.handle : (c.handle || '@user');
+          const tag = prof ? prof.tag : (c.tag || 'Новичок');
+          const isAdm = prof ? prof.isAdmin : c.isAdmin;
+          const replyLine = c.replyTo ? `<div class="hint-text" style="color:var(--cyan);">↳ Ответ для ${escapeHtml(c.replyTo)}</div>` : '';
+          const admLikeBadge = c.adminLiked ? `<div><span class="admin-like-badge">❤️ Лайкнул Админ</span></div>` : '';
+          const admLikeBtn = isAdminMode ? `<button class="mini-btn" style="padding:2px 6px; font-size:10px;" onclick="toggleAdminCmtLike(${item.id}, ${c.id})">${c.adminLiked ? '💔 Снять' : '❤️ От Админа'}</button>` : '';
+
+          return `<div class="comment-item">
+            <div style="display:flex; gap:8px; align-items:flex-start;">
+            <div class="avatar-circle">${escapeHtml(ava)}</div>
+              <div style="flex:1;">
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                  <b>${escapeHtml(name)}</b>
+                  <span style="color:var(--cyan); font-size:11px;">${escapeHtml(handle)}</span>
+                  <span class="user-tag ${isAdm ? 'admin-tag' : ''}">${escapeHtml(tag)}</span>
+                </div>
+                ${replyLine}
+                <div style="margin-top:3px; line-height:1.4;">${escapeHtml(c.text)}</div>
+                ${admLikeBadge}
+                <div class="btn-row" style="margin-top:4px;">
+                  <button class="mini-btn" style="padding:2px 6px; font-size:10px;" onclick="replyToComment(${item.id}, '${escapeHtml(handle)}')">Ответить</button>
+                  ${admLikeBtn}
+                </div>
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+      wrap.appendChild(listDiv);
+
+      const formRow = document.createElement('div');
+      formRow.className = 'btn-row';
+      formRow.style.marginTop = '6px';
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.id = `cmtInp_${item.id}`;
+      inp.placeholder = 'Написать комментарий...';
+      inp.style.flex = '1';
+
+      const sendBtn = document.createElement('button');
+      sendBtn.className = 'mini-btn warn-btn';
+      sendBtn.textContent = '➤';
+      sendBtn.onclick = () => {
+        const me = getMyProfile();
+        if (!me) {
+          alert('Сначала заполните профиль в Регистратуре!');
+          document.getElementById('profileBtn').click();
+          return;
+        }
+        const text = inp.value.trim();
+        if (!text) return;
+        if (!item.comments) item.comments = [];
+        item.comments.push({
+          id: Date.now(),
+          uid: me.uid,
+          name: me.name,
+          handle: me.handle,
+          avatar: me.avatar,
+          tag: me.tag,
+          isAdmin: me.isAdmin,
+          replyTo: inp.dataset.replyTo || '',
+          text,
+          adminLiked: false
+        });
+        renderAll();
+        if (isAdminMode) pushCloudData();
+      };
+
+      formRow.appendChild(inp);
+      formRow.appendChild(sendBtn);
+      wrap.appendChild(formRow);
+      return wrap;
+    }
+
+    window.replyToComment = (postId, handle) => {
+      const inp = document.getElementById(`cmtInp_${postId}`);
+      if (!inp) return;
+      inp.dataset.replyTo = handle;
+      inp.placeholder = `Ответ для ${handle}...`;
+      inp.focus();
+    };
+
+    window.toggleAdminCmtLike = (postId, cmtId) => {
+      const post = VAULT_DATA.find(x => x.id === postId);
+      if (!post || !post.comments) return;
+      const cmt = post.comments.find(c => c.id === cmtId);
+      if (cmt) cmt.adminLiked = !cmt.adminLiked;
+      renderAll();
       if (isAdminMode) pushCloudData();
     };
 
